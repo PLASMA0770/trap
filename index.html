@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Trap</title>
+  <style>
+    body {
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      font-size: 100px;
+      /* eliminamos transición para cambio instantáneo */
+      background: white;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+  <div id="cara">:)</div>
+
+  <script>
+    const cara = document.getElementById("cara");
+    let feliz = true;
+    let intervalo = 500; // empieza en 500 ms
+
+    // Crear contexto de audio
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function beepFuerte() {
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = "square"; // onda cuadrada, más dura
+      oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime); // más agudo
+      gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); // más volumen
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.1); // duración 0.1s
+    }
+
+    function cambiar() {
+      if (feliz) {
+        cara.textContent = ":(";
+        document.body.style.background = "black";
+        document.body.style.color = "white";
+      } else {
+        cara.textContent = ":)";
+        document.body.style.background = "white";
+        document.body.style.color = "black";
+      }
+      feliz = !feliz;
+
+      // reproducir beep fuerte
+      beepFuerte();
+
+      // aumentar velocidad en 1%
+      intervalo *= 0.99;
+
+      // reiniciar el loop con nueva velocidad
+      setTimeout(cambiar, intervalo);
+    }
+
+    // iniciar
+    setTimeout(cambiar, intervalo);
+  </script>
+</body>
+</html>
+
